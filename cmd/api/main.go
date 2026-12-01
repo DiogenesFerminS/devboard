@@ -3,8 +3,8 @@ package main
 
 import (
 	"log"
-	"net/http"
 
+	"github.com/DiogenesFerminS/devboard/internal/handler"
 	"github.com/DiogenesFerminS/devboard/internal/server"
 )
 
@@ -12,11 +12,9 @@ func main() {
 	port := ":8080"
 	srv := server.New(port)
 
-	srv.RegisterRoute("GET /health", http.HandlerFunc(func(writter http.ResponseWriter, request *http.Request) {
-		writter.Header().Set("Content-Type", "application/json")
-		writter.WriteHeader(http.StatusOK)
-		writter.Write([]byte(`{"status": "ok"}`))
-	}))
+	healthHandler := handler.NewHealthHandler()
+
+	srv.RegisterRoute("GET /health", healthHandler)
 
 	log.Println("Server running on port " + port)
 

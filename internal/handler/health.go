@@ -16,7 +16,7 @@ type healthResponse struct {
 	Version string `json:"version"`
 }
 
-func (handle *HealthHandler) ServeHttp(writer http.ResponseWriter, request *http.Request) {
+func (handle *HealthHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	resp := healthResponse{
 		Status:  "ok",
 		Version: "0.0.1",
