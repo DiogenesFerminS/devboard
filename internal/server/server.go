@@ -46,3 +46,7 @@ func (server *Server) RegisterRoute(pattern string, handler http.Handler) {
 func (server *Server) ServeHttp(writter http.ResponseWriter, request *http.Request) {
 	server.mux.ServeHTTP(writter, request)
 }
+
+func (server *Server) Use(middleware func(http.Handler) http.Handler) {
+	server.httpServer.Handler = middleware(server.httpServer.Handler)
+}
