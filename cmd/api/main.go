@@ -5,18 +5,20 @@ import (
 	"log"
 	"log/slog"
 	"net/http"
-	"os"
 
 	"github.com/DiogenesFerminS/devboard/internal/handler"
+	"github.com/DiogenesFerminS/devboard/internal/logger"
 	"github.com/DiogenesFerminS/devboard/internal/middlewares"
 	"github.com/DiogenesFerminS/devboard/internal/server"
 )
 
 func main() {
 
-	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
-		Level: slog.LevelDebug,
-	}))
+	// logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{
+	// 	Level: slog.LevelDebug,
+	// }))
+
+	logger := logger.New(logger.DefaultConfig())
 
 	port := ":8080"
 	srv := server.New(port)
