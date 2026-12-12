@@ -2,9 +2,9 @@
 package main
 
 import (
-	"log"
 	"log/slog"
 	"net/http"
+	"os"
 
 	"github.com/DiogenesFerminS/devboard/internal/handler"
 	"github.com/DiogenesFerminS/devboard/internal/logger"
@@ -21,7 +21,7 @@ func main() {
 	logger := logger.New(logger.DefaultConfig())
 
 	port := ":8080"
-	srv := server.New(port)
+	srv := server.New(port, logger)
 
 	srv.Use(middlewares.Recovery(logger))
 	srv.Use(middlewares.Logger(logger))
@@ -35,10 +35,9 @@ func main() {
 
 	// log.Println("Server running on port " + port)
 
-	logger.Info("Servidor iniciado", slog.String("addr", ":8080"))
-
 	if err := srv.Start(); err != nil {
-		log.Fatalf("An unexpected error has occurred %v", err)
+		logger.Error("An unexpected error has occurred", slog.Any("error", err))
+		os.Exit(1)
 	}
 
 }
