@@ -29,7 +29,7 @@ func main() {
 	healthHandler := handler.NewHealthHandler()
 
 	srv.RegisterRoute("GET /health", healthHandler)
-	srv.RegisterRoute("GET /panic", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	srv.RegisterRoute("GET /panic", http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {
 		panic("Simulated panic for testing recovery middleware")
 	}))
 

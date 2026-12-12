@@ -1,3 +1,4 @@
+// Package handler its a package that provides HTTP handlers for various endpoints in the application.
 package handler
 
 import (
@@ -5,8 +6,10 @@ import (
 	"net/http"
 )
 
+// HealthHandler is an HTTP handler that responds to health check requests.
 type HealthHandler struct{}
 
+// NewHealthHandler creates a new instance of HealthHandler.
 func NewHealthHandler() *HealthHandler {
 	return &HealthHandler{}
 }
@@ -16,7 +19,8 @@ type healthResponse struct {
 	Version string `json:"version"`
 }
 
-func (handle *HealthHandler) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
+// ServeHTTP handles HTTP requests for the health check endpoint and responds with a JSON payload indicating the service's health status.
+func (handle *HealthHandler) ServeHTTP(writer http.ResponseWriter, _ *http.Request) {
 	resp := healthResponse{
 		Status:  "ok",
 		Version: "0.0.1",

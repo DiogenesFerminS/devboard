@@ -71,7 +71,7 @@ func (server *Server) Start() error {
 		return err
 	}
 
-	server.logger.Info("Server stopped succesfully")
+	server.logger.Info("Server stopped successfully")
 	return nil
 }
 
@@ -80,11 +80,12 @@ func (server *Server) RegisterRoute(pattern string, handler http.Handler) {
 	server.mux.Handle(pattern, handler)
 }
 
-// ServeHttp serves HTTP requests using the server's multiplexer, allowing for custom handling of incoming requests.
-func (server *Server) ServeHttp(writter http.ResponseWriter, request *http.Request) {
+// ServeHTTP serves HTTP requests using the server's multiplexer, allowing for custom handling of incoming requests.
+func (server *Server) ServeHTTP(writter http.ResponseWriter, request *http.Request) {
 	server.mux.ServeHTTP(writter, request)
 }
 
+// Use applies the provided middleware function to the server's HTTP handler, allowing for request processing and logging before reaching the registered routes.
 func (server *Server) Use(middleware func(http.Handler) http.Handler) {
 	server.httpServer.Handler = middleware(server.httpServer.Handler)
 }
