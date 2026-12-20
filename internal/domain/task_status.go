@@ -1,5 +1,10 @@
 package domain
 
+import (
+	"encoding/json"
+	"fmt"
+)
+
 type TaskStatus string
 
 const (
@@ -8,11 +13,27 @@ const (
 	TaskStatusDone       TaskStatus = "done"
 )
 
-func (task TaskStatus) IsValid() bool {
-	switch task {
+func (taskStatus TaskStatus) IsValid() bool {
+	switch taskStatus {
 	case TaskStatusTodo, TaskStatusInProgress, TaskStatusDone:
 		return true
 	default:
 		return false
 	}
+}
+
+func (taskStatus *TaskStatus) UnmarshalJSON(data []byte) error {
+	var raw string
+	if err := json.Unmarshal(data, &raw); err != nil {
+		return err
+	}
+
+	status := TaskStatus(raw)
+
+	if !status.IsValid() {
+		return fmt.Errorf("invalid task status: %s", status)
+	}
+
+	*taskStatus = status
+	return nil
 }
