@@ -1,6 +1,7 @@
 package validator
 
 import (
+	"fmt"
 	"strings"
 
 	"github.com/go-playground/validator/v10"
@@ -33,9 +34,24 @@ func (v *Validator) Validate(s interface{}) []ValidationError {
 	for _, e := range err.(validator.ValidationErrors) {
 		errors = append(errors, ValidationError{
 			Field:   strings.ToLower(e.Field()),
-			Message: e.Field(),
+			Message: translateTag(e),
 		})
 	}
 
 	return errors
+}
+
+func translateTag(e validator.FieldError) string {
+	switch e.Tag() {
+	case "required":
+		return "Este campo es obligatorio"
+	case "email":
+		return "Debe ser un correo valido"
+	case "min":
+		return fmt.Sprintf("Debe tener un minimo de %s caracteres", e.Param())
+	case "max":
+		return fmt.Sprintf("Debe tener un maximo de %s caracteres", e.Param())
+	default:
+		return "Valor invalido"
+	}
 }
