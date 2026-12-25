@@ -1,3 +1,4 @@
+// Package domain centralized all domain logic
 package domain
 
 import (
@@ -5,14 +6,19 @@ import (
 	"fmt"
 )
 
+// TaskStatus its a custom type for manage all task status logic
 type TaskStatus string
 
 const (
-	TaskStatusTodo       TaskStatus = "todo"
+	// TaskStatusTodo represents a todo when is recently added to the todo list
+	TaskStatusTodo TaskStatus = "todo"
+	// TaskStatusInProgress represents a todo when its in progress
 	TaskStatusInProgress TaskStatus = "in_progress"
-	TaskStatusDone       TaskStatus = "done"
+	// TaskStatusDone represents a todo when is completed
+	TaskStatusDone TaskStatus = "done"
 )
 
+// IsValid it's a method that we can use to validate a unknow status that we receive from http request
 func (taskStatus TaskStatus) IsValid() bool {
 	switch taskStatus {
 	case TaskStatusTodo, TaskStatusInProgress, TaskStatusDone:
@@ -22,6 +28,7 @@ func (taskStatus TaskStatus) IsValid() bool {
 	}
 }
 
+// UnmarshalJSON allow us convert raw data to domain data structs
 func (taskStatus *TaskStatus) UnmarshalJSON(data []byte) error {
 	var raw string
 	if err := json.Unmarshal(data, &raw); err != nil {
