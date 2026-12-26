@@ -16,33 +16,58 @@ type errorResponse struct {
 	Details []validator.ValidationError `json:"details,omitempty"`
 }
 
+type ProblemDetails struct {
+	Type     string                      `json:"type"`
+	Title    string                      `json:"title"`
+	Status   int                         `json:"status"`
+	Details  string                      `json:"detail"`
+	Instance string                      `json:"instance"`
+	Errors   []validator.ValidationError `json:"errors,omitempty"`
+}
+
+const problemBaseURL = "http://localhost:3000/api/docs"
+
 // ResponseError centalized all exceptions defined in own domain
 func ResponseError(writer http.ResponseWriter, request *http.Request, logger *slog.Logger, err error) {
-	var message string
-	var status int
+	var problem ProblemDetails
+	problem.Instance = request.URL.Path
 
 	switch {
 	case errors.Is(err, domain.ErrNotFound):
-		status = http.StatusNotFound
-		message = err.Error()
+		problem.Type = problemBaseURL + "/not-found"
+		problem.Title = "Recurso no encontrado"
+		problem.Status = http.StatusNotFound
+		problem.Details = err.Error()
 	case errors.Is(err, domain.ErrAlreadyExists):
-		status = http.StatusConflict
-		message = err.Error()
+		problem.Type = problemBaseURL + "/already-exists"
+		problem.Title = "El recurso ya existe"
+		problem.Status = http.StatusConflict
+		problem.Details = err.Error()
 	case errors.Is(err, domain.ErrUnauthorized):
-		status = http.StatusUnauthorized
-		message = err.Error()
+		problem.Type = problemBaseURL + "/unauthorized"
+		problem.Title = "Acceso no autorizado"
+		problem.Status = http.StatusUnauthorized
+		problem.Details = err.Error()
 	case errors.Is(err, domain.ErrForbidden):
-		status = http.StatusForbidden
-		message = err.Error()
+		problem.Type = problemBaseURL + "/forbidden"
+		problem.Title = "Acceso denegado"
+		problem.Status = http.StatusForbidden
+		problem.Details = err.Error()
 	case errors.Is(err, domain.ErrInvalidInput):
-		status = http.StatusBadRequest
-		message = err.Error()
+		problem.Type = problemBaseURL + "/invalid-input"
+		problem.Title = "Input invalido"
+		problem.Status = http.StatusBadRequest
+		problem.Details = err.Error()
 	case errors.Is(err, domain.ErrInternal):
-		status = http.StatusInternalServerError
-		message = err.Error()
+		problem.Type = problemBaseURL + "/internal-server-error"
+		problem.Title = "Error interno del servidor"
+		problem.Status = http.StatusInternalServerError
+		problem.Details = err.Error()
 	default:
-		status = http.StatusInternalServerError
-		message = "Error interno del servidor"
+		problem.Type = problemBaseURL + "/internal-server-error"
+		problem.Title = "Ha ocurrido un error inesperado"
+		problem.Status = http.StatusInternalServerError
+		problem.Details = err.Error()
 		logger.ErrorContext(request.Context(), "Error no clasificado",
 			"method", request.Method,
 			"path", request.URL.Path,
@@ -50,7 +75,9 @@ func ResponseError(writer http.ResponseWriter, request *http.Request, logger *sl
 		)
 	}
 
-	responseJSON(writer, status, errorResponse{Error: message})
+	writer.Header().Set("Content-Type", "application/problem+json")
+	writer.WriteHeader(problem.Status)
+	json.NewEncoder(writer).Encode(problem)
 }
 
 // ResponseJSON it's a wrapper that allow us customized a positive responses
